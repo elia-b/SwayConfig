@@ -23,7 +23,7 @@ set $menu rofi -show drun -modes "drun" \
 set $menu_files rofi -show homefilefinder -modes homefilefinder | xargs swaymsg exec --
 set $menu_copy rofi -show cliphist -modes "cliphist" | xargs swaymsg exec --
 set $menu_emojis rofi -show gitmojis -sidebar-mode true -modes "gitmojis,iconpicker,emoji" | xargs swaymsg exec --
-set $browser $(command -v firefox-developer-edition >/dev/null 2>&1 && echo firefox-developer-edition || echo firefox)
+set $browser $(command -v zen-browser || echo firefox)
 
 set $partial_screenshot ~/.config/sway/selection_screenshot
 set $screenshot grim - | tee ~/Pictures/Screenshots/$(date "+%Y%m%d-%H%M%S").png | wl-copy && dunstify -u low "󰹑" "Fullscreen Screenshot"
