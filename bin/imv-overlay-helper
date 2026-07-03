@@ -1,0 +1,12 @@
+#!/bin/bash
+# $1 = width, $2 = height, $3 = current index, $4 = total count, $5 = full file path
+
+# Calculate Megapixels cleanly using bc
+MP=$(echo "scale=2; ($1 * $2) / 1000000" | bc 2>/dev/null || echo "0.00")
+
+# Extract the filename and the immediate parent folder name
+FILE=$(basename "$5")
+DIR=$(basename "$(dirname "$5")")
+
+# Output the perfectly formatted string back to imv
+printf "[%s/%s] %sx%s (%s MP) \n  %s/%s\n" "$3" "$4" "$1" "$2" "$MP" "$DIR" "$FILE"

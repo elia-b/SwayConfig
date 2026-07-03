@@ -1,0 +1,28 @@
+[options]
+background=272e33
+downscaling_method=linear
+fullscreen=1
+overlay_foreground=d3c6aa
+overlay_background=272e33
+overlay_font = JetBrainsMono Nerd Font
+overlay_position_bottom = true
+
+overlay_text = "$(imv-overlay-helper "$imv_width" "$imv_height" "$imv_current_index" "$imv_file_count" "$imv_current_file")"
+
+[binds]
+# Quit app with q
+q = quit
+
+# Swap image navigation to h and l (Vim keys)
+l = next
+h = prev
+
+# Map standard panning/scrolling to Shift + Vim keys (when zoomed in)
+<Shift+H> = pan 50 0
+<Shift+L> = pan -50 0
+<Shift+J> = pan 0 -50
+<Shift+K> = pan 0 50
+
+# Smooth Zooming profiles
+i = zoom 1
+o = zoom -1

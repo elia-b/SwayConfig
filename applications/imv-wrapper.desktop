@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=imv (Folder View)
+Comment=Simple X Image Viewer with directory awareness
+Exec=imv-wrapper %f
+Icon=imv
+Terminal=false
+MimeType=image/avif;image/gif;image/jpeg;image/png;image/svg+xml;image/webp;

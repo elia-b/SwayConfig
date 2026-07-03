@@ -1,0 +1,15 @@
+#!/bin/bash
+# If no file is passed, just open imv with all files in the current directory
+if [ -z "$1" ]; then
+    imv *
+    exit
+fi
+
+# Get the absolute path of the clicked file
+FILE=$(readlink -f "$1")
+# Get the directory name of that file
+DIR=$(dirname "$FILE")
+
+# Change to the directory and open imv with all images,
+# targeting the specific clicked file name.
+cd "$DIR" && imv -d "$(basename "$FILE")" *
