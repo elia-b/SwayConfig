@@ -12,4 +12,4 @@ DIR=$(dirname "$FILE")
 
 # Change to the directory and open imv with all images,
 # targeting the specific clicked file name.
-cd "$DIR" && imv -d "$(basename "$FILE")" *
+cd "$DIR" && imv -d -n "$(basename "$FILE")" *
