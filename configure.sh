@@ -17,6 +17,34 @@ for app in mimeapps.list system-images foot ghostty waybar sway swaylock rofi du
   echo "Linked $src   $tgt"
 done
 
+settings=(
+    "darktable/darktablerc"
+)
+
+for config in "${settings[@]}"; do
+    target="$HOME/.config/$config"
+    settings_file="$script_dir/$config.settings"
+
+    if [ -f "$target" ]; then
+        if [ -f "$settings_file" ]; then
+            while IFS='=' read -r key value; do
+                [[ -z "$key" || "$key" =~ ^# ]] && continue
+
+                if grep -q "^${key}=" "$target"; then
+                    sed -i "s|^${key}=.*|${key}=${value}|" "$target"
+                    echo "Overwritten ${key}=${value} in $target"
+                else
+                    echo "${key}=${value}" >> "$target"
+                fi
+            done < "$settings_file"
+        else
+            echo "Settings file not found: $settings_file"
+        fi
+    else
+        echo "Config file not found: $target"
+    fi
+done
+
 rm -rf "$script_dir/rofi/nerd-fonts"
 source "$script_dir/rofi/download-icons.sh"
 

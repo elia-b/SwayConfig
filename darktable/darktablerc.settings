@@ -1,0 +1,3 @@
+session/base_directory_pattern=$(PICTURES_FOLDER)/Photography/$(EXIF_YEAR)
+session/filename_pattern=
+session/sub_directory_pattern=$(EXIF_YEAR)-$(EXIF_MONTH)-$(EXIF_DAY)_$(JOBCODE)
