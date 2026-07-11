@@ -3,7 +3,9 @@ import os
 import shutil
 import subprocess
 import sys
+import termios
 import time
+import tty
 
 COVER_PATH = "/tmp/cmus_cover.jpg"
 
@@ -137,13 +139,26 @@ def load_lrc(track):
     return sorted(entries)
 
 
-def clear():
-    print("\033[2J\033[H", end="")
+def move_home():
+    sys.stdout.write("\033[H")
 
 
-def partial_clear(n: int):
-    for _ in range(n):
-        print("\033[1A\033[2K", end="")
+def get_cursor_row():
+    fd = sys.stdin.fileno()
+    old = termios.tcgetattr(fd)
+    try:
+        tty.setraw(fd)
+        sys.stdout.write("\033[6n")
+        sys.stdout.flush()
+        resp = b""
+        while True:
+            c = os.read(fd, 1)
+            resp += c
+            if c == b"R":
+                break
+        return int(resp.decode().split("[")[1].split(";")[0])
+    finally:
+        termios.tcsetattr(fd, termios.TCSADRAIN, old)
 
 
 def print_center(
@@ -187,15 +202,16 @@ def main():
     duration = 0
     current_rows = 0
     current_viewers = 0
+    dynamic_row = 1
+    prev_dynamic_lines = 0
 
-    clear()
+    move_home()
     while True:
         lines = get_cmus_status()
         if not lines:
             time.sleep(1)
             continue
 
-        lines_to_reset = 0
         info = parse_status(lines)
         track = info.get("file")
         rows, _ = shutil.get_terminal_size()
@@ -209,7 +225,7 @@ def main():
             current_viewers = viewers
             lyrics = load_lrc(track)
 
-            clear()
+            sys.stdout.write("\033[2J\033[H")
             if extract_cover(track):
                 print("")
                 show_cover()
@@ -225,27 +241,37 @@ def main():
             )
             print_center(f"{album} ({year})", foreground=BLUE, bold=True)
 
+            dynamic_row = get_cursor_row()
+            prev_dynamic_lines = 0
+
         if "position" in info:
             pos = info["position"]
 
+            sys.stdout.write(f"\033[{dynamic_row};1H")
+
             show_duration(pos, duration)
-            lines_to_reset += 1
+            lines_printed = 1
 
             if lyrics:
                 idx = max(i for i, (t, _) in enumerate(lyrics) if t <= pos)
 
                 for i in range(max(0, idx - 2), min(len(lyrics), idx + 3)):
-                    rows, _ = shutil.get_terminal_size()
                     line = lyrics[i][1]
-                    lines_to_reset += 1
+                    lines_printed += 1
                     if i == idx:
                         print_center(line, foreground=CYAN, bold=True)
                     else:
                         print_center(line)
 
+            for _ in range(lines_printed, prev_dynamic_lines):
+                sys.stdout.write("\033[2K\033[1B")
+            if prev_dynamic_lines > lines_printed:
+                sys.stdout.write(f"\033[{prev_dynamic_lines - lines_printed}A")
+
+            prev_dynamic_lines = lines_printed
+
         sys.stdout.flush()
         time.sleep(1)
-        partial_clear(lines_to_reset)
 
 
 if __name__ == "__main__":
