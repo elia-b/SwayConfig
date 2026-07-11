@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import os
+import select
 import shutil
 import subprocess
 import sys
@@ -102,12 +103,12 @@ def show_duration(position, duration):
     percentage_passed = position / duration
     position = sec_to_timestamp(position)
     duration = sec_to_timestamp(duration)
-    rows, _ = shutil.get_terminal_size()
+    columns, _ = shutil.get_terminal_size()
     time_display = f"{position} / {duration}"
-    rows -= len(time_display)
-    rows *= 2 / 3
-    passed_time = int(rows * percentage_passed)
-    time_to_come = int(rows) - passed_time
+    columns -= len(time_display)
+    columns *= 2 / 3
+    passed_time = int(columns * percentage_passed)
+    time_to_come = int(columns) - passed_time
     print_center(
         f"{time_display} {'░' * passed_time}{'█' * time_to_come}", foreground=CYAN
     )
@@ -148,6 +149,8 @@ def get_cursor_row():
     old = termios.tcgetattr(fd)
     try:
         tty.setraw(fd)
+        while select.select([fd], [], [], 0)[0]:
+            os.read(fd, 1)
         sys.stdout.write("\033[6n")
         sys.stdout.flush()
         resp = b""
@@ -168,14 +171,14 @@ def print_center(
     toilet: bool = False,
     bold: bool = False,
 ):
-    rows, _ = shutil.get_terminal_size()
-    row = max(1, (rows - len(text)) // 2) - 1
-    if len(text) + 2 > rows:
-        text = text[:rows]
+    columns, _ = shutil.get_terminal_size()
+    column = max(1, (columns - len(text)) // 2) - 1
+    if len(text) + 2 > columns:
+        text = text[:columns]
         text = text[:-3] + "..."
-    text = f"{row * ' '}{text}{row * ' '}"
-    if len(text) < rows:
-        text += " " * (rows - len(text))
+    text = f"{column * ' '}{text}{column * ' '}"
+    if len(text) < columns:
+        text += " " * (columns - len(text))
     if foreground is not None:
         text = foreground + text + RESET
     if background is not None:
@@ -200,10 +203,9 @@ def main():
     current_track = None
     lyrics = []
     duration = 0
-    current_rows = 0
+    current_columns = 0
     current_viewers = 0
-    dynamic_row = 1
-    prev_dynamic_lines = 0
+    static_row = 1
 
     move_home()
     while True:
@@ -214,61 +216,66 @@ def main():
 
         info = parse_status(lines)
         track = info.get("file")
-        rows, _ = shutil.get_terminal_size()
+        columns, height = shutil.get_terminal_size()
         viewers = get_viewer_count()
 
         if track and (
-            track != current_track or rows != current_rows or viewers != current_viewers
+            track != current_track
+            or columns != current_columns
+            or viewers != current_viewers
         ):
             current_track = track
-            current_rows = rows
+            current_columns = columns
             current_viewers = viewers
             lyrics = load_lrc(track)
-
-            sys.stdout.write("\033[2J\033[H")
-            if extract_cover(track):
-                print("")
-                show_cover()
-
             artist = info.get("artist", "Unknown Artist")
             album = info.get("album", "Unknown Album")
             title = info.get("title", "Unknown Title")
             year = info.get("date", "")
             duration = get_duration(track)
 
+            term_height = height
+
+            show_album = term_height >= 4
+            show_cover_art = extract_cover(track) and term_height >= 5
+
+            sys.stdout.write("\033[2J\033[H")
+            static_row = 1
+
+            if show_cover_art:
+                print("")
+                show_cover()
+
             print_center(
                 f"{artist} — {title}", background=BG_CYAN, foreground=BLACK, bold=True
             )
-            print_center(f"{album} ({year})", foreground=BLUE, bold=True)
 
-            dynamic_row = get_cursor_row()
-            prev_dynamic_lines = 0
+            if show_album:
+                print_center(f"{album} ({year})", foreground=BLUE, bold=True)
+
+            static_row = get_cursor_row()
 
         if "position" in info:
             pos = info["position"]
+            _, term_height = shutil.get_terminal_size()
+            available = max(0, term_height - static_row)
 
-            sys.stdout.write(f"\033[{dynamic_row};1H")
+            sys.stdout.write(f"\033[{static_row};1H\033[J")
 
-            show_duration(pos, duration)
-            lines_printed = 1
+            if available >= 1:
+                show_duration(pos, duration)
+                available -= 1
 
-            if lyrics:
+            if lyrics and available > 0:
                 idx = max(i for i, (t, _) in enumerate(lyrics) if t <= pos)
-
-                for i in range(max(0, idx - 2), min(len(lyrics), idx + 3)):
+                start = max(0, idx - min(2, available // 2))
+                end = min(len(lyrics), start + available)
+                for i in range(start, end):
                     line = lyrics[i][1]
-                    lines_printed += 1
                     if i == idx:
                         print_center(line, foreground=CYAN, bold=True)
                     else:
                         print_center(line)
-
-            for _ in range(lines_printed, prev_dynamic_lines):
-                sys.stdout.write("\033[2K\033[1B")
-            if prev_dynamic_lines > lines_printed:
-                sys.stdout.write(f"\033[{prev_dynamic_lines - lines_printed}A")
-
-            prev_dynamic_lines = lines_printed
 
         sys.stdout.flush()
         time.sleep(1)
