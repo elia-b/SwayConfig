@@ -115,7 +115,10 @@ def show_duration(position, duration):
 
 
 def show_cover():
-    subprocess.run(["kitty", "+kitten", "icat", COVER_PATH])
+    columns, _ = shutil.get_terminal_size()
+    subprocess.run(["chafa", "--size", f"{columns}x12", "--align", "top,mid", COVER_PATH])
+    if os.environ.get("TMUX"):
+        subprocess.run(["tmux", "refresh-client"])
 
 
 def load_lrc(track):
