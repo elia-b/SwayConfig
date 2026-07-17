@@ -1,3 +1,5 @@
 session/base_directory_pattern=$(PICTURES_FOLDER)/Photography/$(EXIF_YEAR)
 session/filename_pattern=
 session/sub_directory_pattern=$(EXIF_YEAR)-$(EXIF_MONTH)-$(EXIF_DAY)_$(JOBCODE)
+run_crawler_on_start=TRUE
+plugins/imageio/storage/disk/file_directory=$(FILE_FOLDER)/darktable_exported/$(FILE_NAME)
