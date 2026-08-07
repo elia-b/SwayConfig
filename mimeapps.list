@@ -1,10 +1,10 @@
 [Default Applications]
 inode/directory=yazi.desktop
-application/json=zen-browser.desktop
-application/pdf=zen-browser.desktop
-application/rdf+xml=zen-browser.desktop
-application/rss+xml=zen-browser.desktop
-application/x-xpinstall=zen-browser.desktop
+application/json=zen.desktop
+application/pdf=org.pwmt.zathura.desktop
+application/rdf+xml=zen.desktop
+application/rss+xml=zen.desktop
+application/x-xpinstall=zen.desktop
 application/xhtml+xml=zen.desktop
 application/xml=zen.desktop
 image/avif=imv-wrapper.desktop
@@ -14,12 +14,12 @@ image/png=imv-wrapper.desktop
 image/svg+xml=imv-wrapper.desktop
 image/webp=imv-wrapper.desktop
 text/html=zen.desktop
-text/plain=zen-browser.desktop
-text/xml=zen-browser.desktop
+text/plain=zen.desktop
+text/xml=zen.desktop
 x-scheme-handler/chrome=zen.desktop
 x-scheme-handler/http=zen.desktop
 x-scheme-handler/https=zen.desktop
-x-scheme-handler/mailto=zen-browser.desktop
+x-scheme-handler/mailto=zen.desktop
 application/ogg=vlc.desktop
 application/x-ogg=vlc.desktop
 audio/ogg=vlc.desktop
@@ -191,6 +191,7 @@ application/x-extension-shtml=zen.desktop
 application/x-extension-xhtml=zen.desktop
 application/x-extension-xht=zen.desktop
 x-scheme-handler/slack=slack.desktop
+text/json=zen.desktop
 
 [Added Associations]
 x-scheme-handler/http=zen.desktop;
@@ -203,4 +204,3 @@ application/x-extension-shtml=zen.desktop;
 application/xhtml+xml=zen.desktop;
 application/x-extension-xhtml=zen.desktop;
 application/x-extension-xht=zen.desktop;
-x-scheme-handler/slack=slack.desktop;
