@@ -5,7 +5,7 @@ script_dir="$(dirname "$(realpath "${BASH_SOURCE[0]}")")"
 mkdir -p $HOME/.config 
 mkdir -p $HOME/.local/bin
 
-for app in mimeapps.list system-images foot ghostty waybar sway swaylock rofi dunst cmus opencode cava imv; do
+for app in mimeapps.list system-images foot ghostty waybar sway swaylock rofi dunst cmus opencode cava imv zathura; do
   src="$script_dir/$app"
   tgt="$HOME/.config/$app"
 

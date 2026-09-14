@@ -1,0 +1,3 @@
+bind h scroll left
+bind l scroll right
+set selection-clipboard clipboard
