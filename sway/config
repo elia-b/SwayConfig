@@ -22,7 +22,7 @@ set $menu rofi -show drun -modes "drun" \
     {cmd}"' | xargs swaymsg exec --
 set $menu_files rofi -show homefilefinder -modes homefilefinder | xargs swaymsg exec --
 set $menu_copy rofi -show cliphist -modes "cliphist" | xargs swaymsg exec --
-set $menu_emojis rofi -show gitmojis -sidebar-mode true -modes "gitmojis,iconpicker,emoji" | xargs swaymsg exec --
+set $menu_emojis rofi -show gitmojis -sidebar-mode true -modes "gitmojis,iconpicker,emoji,sns-muted" | xargs swaymsg exec --
 set $browser $(command -v zen-browser || echo firefox)
 
 set $partial_screenshot ~/.config/sway/selection_screenshot
@@ -45,6 +45,11 @@ client.background  #272e33
 output * bg $desktop fill
 
 #===============================#
+# Cursor
+#===============================#
+seat seat0 xcursor_theme everforest-cursors 30
+
+#===============================#
 # External Screens
 #===============================#
 # Example configuration:
@@ -52,17 +57,21 @@ output * bg $desktop fill
 #   output HDMI-A-1 resolution 1920x1080 position 1920,0
 #
 # You can get the names of your outputs by running: swaymsg -t get_outputs
+output DP-6 transform 90
+output DP-8 transform 90
+bindswitch --locked lid:on output eDP-1 disable
+bindswitch --locked lid:off output eDP-1 enable
 
 #===============================#
 # Idle and Lock Screens
 #===============================#
 exec swayidle -w \
-        timeout 300 'swaylock -e -f -i $desktop' \
-         timeout 600 'swaymsg "output * power off"' resume 'swaymsg "output * power on"' \
-         before-sleep 'swaylock -e -f -i $desktop '
+    timeout 300 'pgrep -x swaylock >/dev/null || swaylock -e -f -i "$desktop"' \
+    timeout 600 'swaymsg "output * power off"' \
+    resume 'swaymsg "output * power on"' \
+    before-sleep 'pgrep -x swaylock >/dev/null || swaylock -e -f -i "$desktop"'
 
-bindsym $mod+Shift+b exec swaylock -e -f -i $desktop
-
+bindsym $mod+Shift+b exec 'pgrep -x swaylock >/dev/null || swaylock -e -f -i "$desktop"'
 #===============================#
 # Keyboard Shortcuts (Hardware) 
 #===============================#

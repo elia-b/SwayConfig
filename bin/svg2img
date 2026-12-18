@@ -1,0 +1,93 @@
+#!/usr/bin/env bash
+# Convert SVG paths to PNG (default) or PDF using Inkscape 1.x.
+# Outputs sit next to the originals unless --output-dir is supplied.
+set -euo pipefail
+
+usage() {
+    cat <<'EOF'
+svg2img [--png|--pdf] [-o DIR|--output-dir DIR] [--] FILE.svg ...
+
+PNG: transparent background, 300 DPI (override with DPI=600).
+PDF: vector output with text converted to paths for font portability.
+Both formats preserve the SVG page area. Original SVGs are untouched.
+Existing output files with the same name are overwritten.
+The output directory is created if needed; source basenames are preserved.
+
+Examples:
+  svg2img figure.svg "figures/another figure.svg"
+  svg2img --pdf figures/*.svg
+  svg2img --pdf -o overleaf/figures figures/*.svg
+  DPI=600 svg2img figures/*.svg
+EOF
+}
+
+format=png
+output_dir=
+while (( $# > 0 )); do
+    case "$1" in
+        --png) format=png; shift ;;
+        --pdf) format=pdf; shift ;;
+        -o|--output-dir)
+            if (( $# < 2 )) || [[ -z $2 ]]; then
+                printf 'Error: %s requires a directory.\n' "$1" >&2
+                exit 2
+            fi
+            output_dir=$2
+            shift 2
+            ;;
+        -h|--help) usage; exit 0 ;;
+        --) shift; break ;;
+        -*) printf 'Unknown option: %s\n' "$1" >&2; exit 2 ;;
+        *) break ;;
+    esac
+done
+if (( $# == 0 )); then usage >&2; exit 2; fi
+command -v inkscape >/dev/null 2>&1 || {
+    printf 'Error: inkscape is not on PATH.\n' >&2
+    exit 1
+}
+dpi=${DPI:-300}
+if [[ ! $dpi =~ ^[1-9][0-9]*$ ]]; then
+    printf 'Error: DPI must be a positive integer.\n' >&2
+    exit 2
+fi
+if [[ -n $output_dir ]]; then
+    mkdir -p -- "$output_dir"
+    output_dir=$(realpath -- "$output_dir")
+fi
+
+status=0
+declare -A seen_outputs=()
+for input in "$@"; do
+    if [[ ! -f $input || ${input,,} != *.svg ]]; then
+        printf 'Not an SVG file: %s\n' "$input" >&2
+        status=1
+        continue
+    fi
+    # Absolute paths also handle filenames starting with a dash.
+    absolute=$(realpath -- "$input")
+    output="${absolute%.*}.$format"
+    if [[ -n $output_dir ]]; then
+        basename=${absolute##*/}
+        output="$output_dir/${basename%.*}.$format"
+    fi
+    if [[ -n ${seen_outputs["$output"]+present} ]]; then
+        printf 'Duplicate output path, skipping: %s\n' "$output" >&2
+        status=1
+        continue
+    fi
+    seen_outputs["$output"]=1
+    options=(--export-area-page "--export-type=$format" "--export-filename=$output")
+    if [[ $format == png ]]; then
+        options+=("--export-dpi=$dpi" --export-background-opacity=0)
+    else
+        options+=(--export-text-to-path "--export-dpi=$dpi")
+    fi
+    if inkscape "$absolute" "${options[@]}"; then
+        printf 'Created: %s\n' "$output"
+    else
+        printf 'Conversion failed: %s\n' "$input" >&2
+        status=1
+    fi
+done
+exit "$status"

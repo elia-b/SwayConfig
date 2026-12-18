@@ -1,4 +1,5 @@
 ignore-empty-password
+show-failed-attempts
 font=JetBrainsMono  
 
 indicator-radius=240

@@ -4,6 +4,7 @@ script_dir="$(dirname "$(realpath "${BASH_SOURCE[0]}")")"
 
 mkdir -p $HOME/.config 
 mkdir -p $HOME/.local/bin
+mkdir -p $HOME/Pictures/Screenshots
 
 for app in mimeapps.list system-images foot ghostty waybar sway swaylock rofi dunst cmus opencode cava imv zathura; do
   src="$script_dir/$app"
@@ -45,8 +46,8 @@ for config in "${settings[@]}"; do
     fi
 done
 
-rm -rf "$script_dir/rofi/nerd-fonts"
-source "$script_dir/rofi/download-icons.sh"
+# rm -rf "$script_dir/rofi/nerd-fonts"
+# source "$script_dir/rofi/download-icons.sh"
 
 
 # Link extra .desktop files
@@ -98,3 +99,20 @@ for conf in .bash_profile; do
 done
 
 
+# Link cursor themes into ~/.icons
+mkdir -p "$HOME/.icons"
+
+for theme in "$script_dir"/cursor/*/; do
+    [[ -d "$theme" ]] || continue
+
+    src="${theme%/}"
+    tgt="$HOME/.icons/$(basename "$src")"
+
+    if [[ -e "$tgt" ]]; then
+        echo "⚠ WARNING: $tgt already exists — not replacing"
+        continue
+    fi
+
+    ln -s "$src" "$tgt"
+    echo "Linked $src → $tgt"
+done

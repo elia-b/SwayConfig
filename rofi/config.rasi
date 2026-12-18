@@ -1,5 +1,5 @@
 configuration {
-	modes: "drun,homefilefinder,cliphist,gitmojis,iconpicker,emoji,todos";
+	modes: "drun,homefilefinder,cliphist,gitmojis,iconpicker,emoji,todos,sns-muted";
 	font: "JetBrainsMono Nerd Font 18";
 	show-icons:                 true;
 	display-drun:               "  Apps";
@@ -12,14 +12,15 @@ configuration {
 	display-homefilefinder:	    "  Files" ;
 	display-iconpicker:	    "  Icons" ;
 	display-cliphist:	    "󰆏  Copy" ;
+	display-sns-muted:	    "  Colors" ;
 	show-icons: true;
 	// sidebar-mode: true;
 /*	kb-row-up: "Up,Control+p";*/
 /*	kb-row-down: "Down,Control+n";*/
 	kb-element-next: "Control+o";
-	kb-element-prev: "Control+t";
+	// kb-element-prev: "Control+t";
 	kb-mode-next: "Shift+Right,Control+Tab,Alt+l,Tab";
-	kb-mode-previous: "Shift+Left,Control+ISO_Left_Tab,Alt+h,ISO_Left_Tab";
+	// kb-mode-previous: "Shift+Left,Control+ISO_Left_Tab,Alt+h,ISO_Left_Tab";
 	kb-remove-char-back: "BackSpace,Shift+BackSpace";
 	kb-mode-complete: "Control+Shift+l";
 	click-to-exit: true; // Hopefully one day will work
